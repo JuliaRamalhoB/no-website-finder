@@ -1,6 +1,7 @@
 import requests
 import csv
 
+#----fazemos a busca de negócios na API do Overpass----
 def buscar_negocios(query):
     url = "https://overpass-api.de/api/interpreter"
     headers = {"User-Agent": "estudo-negocios-aveiro/0.1 (projeto de aprendizagem)"}
@@ -21,7 +22,7 @@ def buscar_negocios(query):
 
     return elementos
 
-
+#----depois de feito a leitura extraimos e filtramos somente os dados que nos interessam----
 def extrair_dados(elementos):
     resultados = []
 
@@ -36,25 +37,13 @@ def extrair_dados(elementos):
     return resultados
 
 
+#----guardamos os resultados em arquivo CSV----
 def guardar_em_csv(resultados, nome_arquivo):
     with open(nome_arquivo, "w", newline="", encoding="utf-8-sig") as arquivo_csv:
         writer = csv.DictWriter(arquivo_csv, fieldnames=["nome", "telefone"])
         writer.writeheader()
         writer.writerows(resultados)
-        
-
-
-
-
-
-
-
-
-
-
-
-
-
+ 
 
 
 query = """
