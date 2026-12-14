@@ -31,7 +31,17 @@ def extrair_dados(elementos):
 
         if "name" not in tags:
             continue
-        mini_dict = {"nome" : tags["name"], "telefone" : tags.get("phone","") or tags.get("contact:phone", "")}
+
+        #prioridade:
+        if "contact:instagram" not in tags and "contact:facebook" not in tags:
+            prioridade = "quente"
+        elif "contact:instagram" in tags or "contact:facebook" in tags:
+            prioridade = "morno"
+
+        
+        mini_dict = {"nome" : tags["name"], "telefone" : tags.get("phone","") or tags.get("contact:phone", ""), 
+                    "instagram" : tags.get("contact:instagram", ""), "facebook": tags.get("contact:facebook", ""),
+                    "prioridade" : prioridade, "confirmado": ""}
         resultados.append(mini_dict)
 
     return resultados
@@ -40,7 +50,7 @@ def extrair_dados(elementos):
 #----guardamos os resultados em arquivo CSV----
 def guardar_em_csv(resultados, nome_arquivo):
     with open(nome_arquivo, "w", newline="", encoding="utf-8-sig") as arquivo_csv:
-        writer = csv.DictWriter(arquivo_csv, fieldnames=["nome", "telefone"])
+        writer = csv.DictWriter(arquivo_csv, fieldnames=["nome", "telefone", "instagram", "facebook", "prioridade", "confirmado"])
         writer.writeheader()
         writer.writerows(resultados)
  
