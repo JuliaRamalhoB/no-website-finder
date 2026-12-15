@@ -79,9 +79,36 @@ def guardar_em_csv(resultados, nome_arquivo):
         writer.writeheader()
         writer.writerows(resultados)
 
+def procurar_negocios(cidade,categoria):
+    categoria = categoria.lower().strip()
+    if categoria not in CATEGORIAS:
+        return {"erro": f"Categoria '{categoria}' inválida. Opções: {', '.join(CATEGORIAS)}"}
+    
+    chave, valor = CATEGORIAS[categoria]
+
+    query = f"""
+    [out:json][timeout:60];
+    area["name"="{cidade}"]["admin_level"="7"]->.a;
+    nwr["{chave}"="{valor}"][!"website"][!"contact:website"](area.a);
+    out center tags;
+    """
+
+    elementos = buscar_negocios(query)
+    if elementos is None:
+        return {"erro": "O servidor de mapas falhou. Tenta outra vez dentro de uns minutos."}
+    
+    resultados = extrair_dados(elementos, cidade)
+    if not resultados:
+        return {"erro": f"Nenhum resultado encontrado para '{categoria}' em {cidade}."}
+
+
+    lista_de_resultados = resultados[:10]
+
+    return {"total": len(resultados), "mostrados": 10, "negocios": lista_de_resultados}
+
 
 def main():
-    area = input("Digite a cidade/área: ").strip()
+    cidade = input("Digite a cidade: ").strip()
 
     print("Categorias disponíveis:", ", ".join(CATEGORIAS))
     categoria = input("Escolha a categoria: ").strip().lower()
@@ -94,19 +121,19 @@ def main():
 
     query = f"""
 [out:json][timeout:60];
-area["name"="{area}"]["admin_level"="7"]->.a;
+area["name"="{cidade}"]["admin_level"="7"]->.a;
 nwr["{chave}"="{valor}"][!"website"][!"contact:website"](area.a);
 out center tags;
 """
 
     elementos = buscar_negocios(query)
-    resultados = extrair_dados(elementos, area)
+    resultados = extrair_dados(elementos, cidade)
 
     if not resultados:
-        print(f"Nenhum resultado encontrado para '{categoria}' em {area}.")
+        print(f"Nenhum resultado encontrado para '{categoria}' em {cidade}.")
         return
 
-    nome_arquivo = f"resultados_{area.lower().replace(' ', '_')}_{categoria.replace(' ', '_')}.csv"
+    nome_arquivo = f"resultados_{cidade.lower().replace(' ', '_')}_{categoria.replace(' ', '_')}.csv"
     guardar_em_csv(resultados, nome_arquivo)
     print(f"{len(resultados)} negócios guardados em {nome_arquivo}")
 
